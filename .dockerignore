@@ -1,0 +1,10 @@
+target/classes/
+target/test-classes/
+target/generated-sources/
+target/generated-test-sources/
+target/maven-status/
+target/surefire-reports/
+.idea/
+.git/
+*.iml
+*.log
