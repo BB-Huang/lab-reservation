@@ -2,14 +2,17 @@ spring:
   application:
     name: lab-reservation
   datasource:
-    url: "jdbc:mysql://localhost:3306/lab_reservation?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true"
-    username: root
-    password: root123
+    url: "${DB_URL:jdbc:mysql://localhost:3306/lab_reservation?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}"
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root123}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 server:
   port: 8080
 
 jwt:
-  secret: "lab-reservation-dev-secret-key-change-in-production-0123456789"
-  expiration: 7200000
+  secret: ${JWT_SECRET:lab-reservation-dev-secret-key-change-in-production-0123456789}
+  expiration: ${JWT_EXPIRATION:7200000}
+
+redis:
+  address: ${REDIS_ADDRESS:redis://localhost:6379}
