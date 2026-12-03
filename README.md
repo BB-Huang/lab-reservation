@@ -82,6 +82,47 @@ MySQL 首次启动需要 20–40 秒。默认账号仅用于本地开发，不�
 
 > **安全提醒:** `application.yml` 中的 JWT secret 仅用于本地开发，生产环境必须通过环境变量注入，不能提交到仓库。
 
+## 部署（Docker Compose）
+
+```bash
+# 1. 代码改动后，先重新打包并构建镜像
+./mvnw -DskipTests package
+docker build -t lab-reservation:0.1 .
+
+# 2. 启动 MySQL + Redis + 应用
+docker compose up -d
+
+# 3. 验证
+curl http://localhost:8080/api/ping
+# 接口文档：http://localhost:8080/swagger-ui.html
+```
+
+应用配置通过环境变量注入（见 `docker-compose.yml`）：
+
+| 变量 | 说明 |
+| --- | --- |
+| `DB_URL` | JDBC 地址，容器内主机名用 `mysql` |
+| `DB_USERNAME` / `DB_PASSWORD` | 数据库账号 |
+| `REDIS_ADDRESS` | `redis://redis:6379` |
+| `JWT_SECRET` | JWT 签名密钥，生产必须替换 |
+
+安全要点：
+
+- MySQL / Redis 端口只绑定 `127.0.0.1`，不对公网开放
+- 生产环境必须修改数据库密码和 JWT secret
+- 对外只暴露 8080（或通过 Nginx 反代 80/443）
+- 生产可关闭 Swagger：`springdoc.api-docs.enabled=false`
+
+重新部署应用：
+
+```bash
+./mvnw -DskipTests package
+docker build -t lab-reservation:0.1 .
+docker compose up -d --force-recreate app
+```
+
+没有云服务器时，以上流程就是本地演示环境；有服务器时把仓库和 Docker 装好，步骤相同。完整的容器内多阶段构建见 `Dockerfile.multistage`。
+
 ## 已完成接口
 
 | 方法 | 路径 | 说明 | 认证 |
