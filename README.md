@@ -134,6 +134,19 @@ docker compose up -d --force-recreate app
 
 写路径被 `lock:device:{id}` 串行化，同一设备同一时段的并发请求只允许一条落库，其余返回 409。测试脚本与数据可按上述参数复现。
 
+## 演示流程（3—5 分钟）
+
+1. `docker compose up -d`，打开 `http://localhost:8080/swagger-ui.html`
+2. 注册学生账号：`POST /api/auth/register`，body `{"username":"demo1","password":"123456","realName":"演示学生"}`
+3. 登录：`POST /api/auth/login`，复制返回的 `token`，点 Swagger 右上角 **Authorize** 填入
+4. 查设备：`GET /api/devices`，记下一台 `AVAILABLE` 设备的 id
+5. 创建预约：`POST /api/reservations`，选择一个未来时段
+6. 再提交一次同一时段 → 返回 **409**，说明冲突检测生效
+7. 教师审批：用 `teacher1 / 123456` 登录，`GET /api/reservations/pending`，再 `PUT /api/reservations/{id}/approve`
+8. 学生 `GET /api/reservations/mine` 查看状态变为 `APPROVED`
+
+本地演示账号（仅开发环境）：`student1`（ADMIN）、`student2`（STUDENT）、`teacher1`（TEACHER），密码均 `123456`。
+
 ## 已完成接口
 
 | 方法 | 路径 | 说明 | 认证 |
